@@ -70,3 +70,23 @@ Ruled out:
 
 Risks:
 - R…
+
+## Review fixes (blocked) — 2026-12-19T22:04:45.291Z
+
+I changed nothing, because none of findings 1 to 3 can be fixed from here. Findings 1 and 3 need edits to protected paths. Finding 2 needs a package that cannot be restored in this environment. The working tree is clean; I restored the csproj after a trial edit.
+
+Learned:
+- Finding 2 trial: I added Azure.Identity 1.21.0 as a direct PackageReference in Andaha.Services.Identity.csproj and ran dotnet restore. It failed with NU1301/401 on the private feed (it tried to fetch Azure.Core 1.53.0 and Azure.Identity). The feed credentials are missing, and the local cache has only Azure.Identity 1.11.4, 1.17.1 and 1.17.2. I could not verify the vendor-recommended fix, and the build would break if the runner has no credentials either.
+- Findings 1 and 3 are accurate: the Azure.Identity extern-alias workaround is documented only in journal.md, and docs/stories/ANDAHA-1-paket-updates-andaha-37/decisions.md and story.md are protected paths. The PR text is the runner's job, not mine.
+- The Key Vault certificate startup smoke test (finding 1) is a staging or release action. It cannot be a code change.
+
+Ruled out:
+- Replacing the alias target blindly with Azure.Identity >= 1.21 without a restore. That would break the build with no evidence.
+- Writing the decisions or story notes elsewhere to dodge the protected path.
+
+Risks:
+- The alias target in Andaha.Services.Identity.csproj stays in place. DefaultAzureCredential then binds to the Azure…
+
+## Questions (implementing) — 2026-12-19T22:04:45.291Z
+
+1. How should findings 1 to 3 be handled, given that decisions.md and story.md are protected paths and the private NuGet feed returns 401 here? Context: Findings 1 and 3 ask to record the Azure.Identity alias workaround and the credential-source change in decisions.md and story.md. Both are under docs/stories/, which this step may not change. Finding 2 asks to replace the alias target with a direct Azure.Identity >= 1.21 reference. I could not restore it here: the feed returned 401 for Azure.Core 1.53.0 and Azure.Identity. Proposal: Have the owners add the decisions.md and story.md entries by hand and open a follow-up ticket for the Azure.Identity >= 1.21 switch, covering Identity, Shopping and Monolith. Keep the alias workaround until then. Options: Owners write the docs and open a follow-up ticket for the Azure.Identity >= 1.21 switch; keep the alias workaround for now | Provide feed credentials in the runner so this step can try the Azure.Identity 1.21+ PackageReference; owners still write the docs | Allow this step to edit decisions.md and story.md under docs/stories/
