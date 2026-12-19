@@ -33,4 +33,15 @@
 	<PackageReference Include="Polly" Version="8.9.1" />
   </ItemGroup>
 
+  <!-- Azure.Core 1.64 (via Azure.Security.KeyVault.Certificates 4.10.0) ships DefaultAzureCredential itself, which
+       collides with the transitive Azure.Identity 1.17.1 (CS0433). Alias the older assembly so the code resolves
+       the Azure.Core types. Remove once Azure.Identity can be raised to a version that no longer duplicates them. -->
+  <Target Name="AliasTransitiveAzureIdentity" AfterTargets="FindReferenceAssembliesForReferences">
+    <ItemGroup>
+      <ReferencePathWithRefAssemblies Update="@(ReferencePathWithRefAssemblies)" Condition="'%(Filename)' == 'Azure.Identity'">
+        <Aliases>AzureIdentityLegacy</Aliases>
+      </ReferencePathWithRefAssemblies>
+    </ItemGroup>
+  </Target>
+
 </Project>
