@@ -94,3 +94,17 @@ Risks:
 ## Answers (implementing) — 2026-12-20T12:58:05.296Z
 
 No answers.
+
+## Review fixes — 2026-12-20T12:58:05.296Z
+
+I changed no files for findings 1 to 3. The previous run of this step asked the owners how to handle them, and the journal shows 'No answers', so I did not repeat the question. The findings are accurate, but none can be fixed in this step.
+
+Learned:
+- Findings 1 and 3 are accurate. They ask for the Azure.Identity alias workaround and the credential-source change to be recorded in decisions.md and story.md, both under docs/stories/, which this step may not change. The PR text is written by the runner, not by this step.
+- The Key Vault certificate startup smoke test in finding 1 is a staging or release action, not a code change.
+- Finding 2 is the right fix in principle: a direct Azure.Identity >= 1.21 PackageReference. In the earlier trial, restoring Azure.Identity 1.21.0 failed with NU1301/401 on the private feed, because the sandbox has no feed credentials. The local NuGet cache has only Azure.Identity 1.11.4, 1.17.1 and 1.17.2. I did not retry the restore in this run. The only evidence is that earlier trial.
+- If the runner has feed credentials, the fix is to delete the AliasTransitiveAzureIdentity target in Andaha.Services.Identity.csproj and add the Azure.Identity >= 1.21 PackageReference there. Then build and run the Identity project.
+
+Ruled out:
+- Replacing the alias target with Azure.Identity >= 1.21 without being able to restore it. A build failure would be the likely result, and there is no evidence it works.
+- Writing the…
