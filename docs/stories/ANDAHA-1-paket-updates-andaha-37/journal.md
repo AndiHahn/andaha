@@ -90,3 +90,7 @@ Risks:
 ## Questions (implementing) — 2026-12-19T22:04:45.291Z
 
 1. How should findings 1 to 3 be handled, given that decisions.md and story.md are protected paths and the private NuGet feed returns 401 here? Context: Findings 1 and 3 ask to record the Azure.Identity alias workaround and the credential-source change in decisions.md and story.md. Both are under docs/stories/, which this step may not change. Finding 2 asks to replace the alias target with a direct Azure.Identity >= 1.21 reference. I could not restore it here: the feed returned 401 for Azure.Core 1.53.0 and Azure.Identity. Proposal: Have the owners add the decisions.md and story.md entries by hand and open a follow-up ticket for the Azure.Identity >= 1.21 switch, covering Identity, Shopping and Monolith. Keep the alias workaround until then. Options: Owners write the docs and open a follow-up ticket for the Azure.Identity >= 1.21 switch; keep the alias workaround for now | Provide feed credentials in the runner so this step can try the Azure.Identity 1.21+ PackageReference; owners still write the docs | Allow this step to edit decisions.md and story.md under docs/stories/
+
+## Answers (implementing) — 2026-12-20T12:58:05.296Z
+
+No answers.
