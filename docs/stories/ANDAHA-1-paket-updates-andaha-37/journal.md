@@ -108,3 +108,17 @@ Learned:
 Ruled out:
 - Replacing the alias target with Azure.Identity >= 1.21 without being able to restore it. A build failure would be the likely result, and there is no evidence it works.
 - Writing the…
+
+## Review round 1 — 2026-12-21T13:18:11.569Z
+
+I added src/CrossCutting/nuget.config. It clears the inherited sources and lists only nuget.org, so the CrossCutting project no longer depends on the private andaha-feed or its PAT placeholder from the root nuget.config. The csproj is unchanged.
+
+Learned:
+- All PackageReferences in Andaha.CrossCutting.Application come from nuget.org. dotnet restore of that project succeeded with only nuget.org in 6 s, without feed credentials.
+- The services consume CrossCutting as the PackageReference Andaha.CrossCutting.Application 1.4.0 from andaha-feed, not as a ProjectReference. Their own nuget.config files still list andaha-feed, and the new file does not affect them.
+
+Ruled out:
+- Changing the root nuget.config: the reviewer asked for a file nearer the project that overrides the root config, not for a change to the root config.
+
+Risks:
+- Any future CrossCutting dependency that is published only on andaha-feed would fail to restore until it is added to src/CrossCutting/nuget.config.
